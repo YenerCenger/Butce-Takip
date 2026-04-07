@@ -1,65 +1,71 @@
-import Image from "next/image";
+import { getTransactions, getDashboardSummary } from '@/lib/transactions'
+import { getExchangeRates } from '@/lib/currency'
+import Dashboard from '@/components/Dashboard'
+import TransactionFormWrapper from '@/components/TransactionFormWrapper'
+import TransactionTable from '@/components/TransactionTable'
+import { LayoutDashboard, AlertTriangle } from 'lucide-react'
 
-export default function Home() {
+export const dynamic = 'force-dynamic'
+
+async function fetchPageData() {
+  try {
+    const [transactions, ratesData] = await Promise.all([
+      getTransactions(),
+      getExchangeRates('EUR'),
+    ])
+    const summary = getDashboardSummary(transactions, ratesData.rates)
+    return { transactions, ratesData, summary, error: null }
+  } catch (err) {
+    const message = err instanceof Error ? err.message : 'Bilinmeyen hata'
+    return { transactions: [], ratesData: null, summary: null, error: message }
+  }
+}
+
+export default async function Home() {
+  const { transactions, ratesData, summary, error } = await fetchPageData()
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <div className="min-h-screen bg-gray-950">
+      {/* Header */}
+      <header className="border-b border-gray-800 bg-gray-900/50 backdrop-blur-sm sticky top-0 z-10">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex items-center gap-3">
+          <div className="p-1.5 bg-sky-500/10 rounded-lg">
+            <LayoutDashboard className="w-5 h-5 text-sky-400" />
+          </div>
+          <div>
+            <h1 className="text-white font-bold text-base leading-tight">Bütçe Takip</h1>
+            <p className="text-gray-500 text-xs">Harcama ve gelir yönetimi</p>
+          </div>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+      </header>
+
+      <main className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col gap-8">
+        {/* Supabase yapılandırma uyarısı */}
+        {error && (
+          <div className="flex items-start gap-3 bg-amber-500/10 border border-amber-500/30 rounded-xl p-4 text-amber-400 text-sm">
+            <AlertTriangle className="w-5 h-5 shrink-0 mt-0.5" />
+            <div>
+              <p className="font-semibold mb-1">Yapılandırma Hatası</p>
+              <p className="text-amber-400/80">{error}</p>
+            </div>
+          </div>
+        )}
+
+        {/* Dashboard Kartları */}
+        {summary && ratesData && (
+          <Dashboard summary={summary} rateDate={ratesData.date} />
+        )}
+
+        {/* Form + Tablo */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div className="lg:col-span-1">
+            <TransactionFormWrapper />
+          </div>
+          <div className="lg:col-span-2">
+            <TransactionTable transactions={transactions} />
+          </div>
         </div>
       </main>
     </div>
-  );
+  )
 }

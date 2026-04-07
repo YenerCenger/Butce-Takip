@@ -24,6 +24,10 @@
 .DS_Store
 *.pem
 
+# IDE / kişisel veri
+.cursor/
+harcamalar.txt
+
 # debug
 npm-debug.log*
 yarn-debug.log*
