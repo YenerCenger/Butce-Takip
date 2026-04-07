@@ -6,12 +6,15 @@ import { ArrowUpCircle, ArrowDownCircle, ListChecks } from 'lucide-react'
 
 const CATEGORY_COLORS: Record<string, string> = {
   Market: 'bg-violet-500/10 text-violet-400',
+  Yemek: 'bg-orange-500/10 text-orange-300',
+  'Dışarıda Yemek': 'bg-orange-600/10 text-orange-400',
   Ulaşım: 'bg-blue-500/10 text-blue-400',
   Eğlence: 'bg-amber-500/10 text-amber-400',
   Fatura: 'bg-orange-500/10 text-orange-400',
   Sağlık: 'bg-pink-500/10 text-pink-400',
   Kira: 'bg-indigo-500/10 text-indigo-400',
   Maaş: 'bg-emerald-500/10 text-emerald-400',
+  Yatırım: 'bg-cyan-500/10 text-cyan-400',
   Diğer: 'bg-gray-500/10 text-gray-400',
 }
 

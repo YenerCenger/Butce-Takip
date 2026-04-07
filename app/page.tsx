@@ -51,20 +51,18 @@ export default async function Home() {
           </div>
         )}
 
-        {/* Dashboard Kartları */}
+        {/* Yeni işlem — en üstte */}
+        <div className="max-w-xl">
+          <TransactionFormWrapper />
+        </div>
+
+        {/* Özet kartları */}
         {summary && ratesData && (
           <Dashboard summary={summary} rateDate={ratesData.date} />
         )}
 
-        {/* Form + Tablo */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          <div className="lg:col-span-1">
-            <TransactionFormWrapper />
-          </div>
-          <div className="lg:col-span-2">
-            <TransactionTable transactions={transactions} />
-          </div>
-        </div>
+        {/* İşlem geçmişi */}
+        <TransactionTable transactions={transactions} />
       </main>
     </div>
   )
